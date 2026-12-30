@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الألعاب - PlayAPK</title>
+    <!-- خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        play: {
+                            DEFAULT: '#01875f',
+                            hover: '#017350',
+                            light: '#e6f4ea',
+                            dark: '#0f2922'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* إخفاء شريط التمرير مع إبقاء التمرير يعمل */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-[#f8f9fa] text-gray-900 dark:bg-[#121212] dark:text-gray-100 transition-colors duration-200 pb-20 md:pb-10">
+
+    <!-- الشريط العلوي (Top Navigation Bar) -->
+    <header class="sticky top-0 z-40 glass-nav bg-white/90 dark:bg-[#1e1e1e]/90 border-b border-gray-200 dark:border-gray-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- الشعار -->
+            <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="resetFilters()">
+                <div class="w-10 h-10 rounded-xl bg-play flex items-center justify-center shadow-md shadow-play/20">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
+                    </svg>
+                </div>
+                <div class="leading-tight hidden sm:block">
+                    <h1 class="font-extrabold text-lg tracking-tight text-gray-900 dark:text-white">متجر الألعاب</h1>
+                    <span class="text-xs font-bold text-play">PlayAPK Store</span>
+                </div>
+            </div>
+
+            <!-- شريط البحث -->
+            <div class="flex-1 max-w-xl relative">
+                <span class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </span>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="ابحث عن ألعاب، مطورين، أو تصنيفات..."
+                    class="w-full bg-gray-100 dark:bg-[#2a2a2a] text-sm rounded-full py-2.5 pr-11 pl-4 focus:outline-none focus:ring-2 focus:ring-play transition-all"
+                >
+            </div>
+
+            <!-- أزرار الإجراءات -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- زر إضافة لعبة -->
+                <button onclick="openUploadModal()" title="إضافة لعبة APK" class="hidden md:flex items-center gap-1.5 bg-play hover:bg-play-hover text-white text-sm font-semibold px-4 py-2 rounded-full transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>رفع APK</span>
+                </button>
+
+                <!-- زر مكتبتي / التنزيلات -->
+                <button onclick="openDownloadsModal()" class="relative p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-200" title="مكتبتي / التنزيلات">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span id="downloadsBadge" class="absolute top-1 left-1 min-w-[18px] h-[18px] bg-play text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 hidden">0</span>
+                </button>
+
+                <!-- زر الوضع الليلي -->
+                <button id="themeToggle" onclick="toggleTheme()" class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-200" title="تبديل المظهر">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- صورة المستخدم -->
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-play to-emerald-400 text-white font-bold flex items-center justify-center text-sm shadow-sm cursor-pointer" onclick="showToast('مرحباً بك في PlayAPK! يمكنك تجربة تحميل الألعاب أو رفع ألعابك الخاصة.')">
+                    أ
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+
+        <!-- بانر اللعبة المميزة (Hero Featured Card) -->
+        <section id="heroSection" class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#0f2922] via-[#134e3e] to-[#01875f] text-white shadow-xl">
+            <div class="absolute inset-0 opacity-15 pointer-events-none">
+                <svg class="w-full h-full" viewBox="0 0 800 300" fill="none">
+                    <circle cx="700" cy="50" r="180" fill="white"/>
+                    <circle cx="100" cy="250" r="140" fill="white"/>
+                </svg>
+            </div>
+            <div class="relative z-10 p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-4 max-w-xl text-center md:text-right">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span>لعبة الأسبوع المميزة</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">سباق النيون الأقصى 2026</h2>
+                    <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+                        انطلق بأقصى سرعة في شوارع مستقبلية مذهلة مع رسومات عالية الدقة وأكثر من 40 سيارة قابلة للتخصيص. متوفرة الآن مجاناً بصيغة APK.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs sm:text-sm text-emerald-50 font-medium">
+                        <span class="flex items-center gap-1">⭐ 4.9 تقييم</span>
+                        <span>•</span>
+                        <span>📦 145 MB</span>
+                        <span>•</span>
+                        <span>⬇️ +5 مليون تحميل</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+                        <button onclick="openGameModal(1)" class="bg-white text-play hover:bg-emerald-50 font-bold px-6 py-2.5 rounded-full shadow-lg transition transform active:scale-95">
+                            تثبيت APK الآن
+                        </button>
+                        <button onclick="openGameModal(1)" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-full transition">
+                            عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+                <!-- أيقونة كبيرة للعبة المميزة -->
+                <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-3xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 p-1 shadow-2xl shrink-0 rotate-2 hover:rotate-0 transition-transform duration-300">
+                    <div class="w-full h-full rounded-[20px] bg-gray-900/20 flex items-center justify-center">
+                        <svg class="w-20 h-20 sm:w-24 sm:h-24 text-white drop-shadow-lg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط التصنيفات والترتيب -->
+        <section id="categoriesSection" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- التصنيفات (Pills) -->
+                <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- يتم إنشاؤها بالجافاسكربت -->
+                </div>
+
+                <!-- خيارات الترتيب -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">ترتيب حسب:</span>
+                    <select id="sortSelect" onchange="renderGames()" class="bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-play">
+                        <option value="downloads">الأكثر تحميلاً</option>
+                        <option value="rating">الأعلى تقييماً</option>
+                        <option value="newest">الأحدث</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- شبكة الألعاب (Games Catalog Grid) -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="sectionTitle" class="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white">الألعاب المقترحة لك</h3>
+                <span id="gamesCount" class="text-xs font-semibold text-gray-500 dark:text-gray-400"></span>
+            </div>
+
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- يتم حقن بطاقات الألعاب هنا -->
+            </div>
+
+            <!-- حالة عدم وجود نتائج -->
+            <div id="emptyState" class="hidden text-center py-16 bg-white dark:bg-[#1e1e1e] rounded-3xl border border-dashed border-gray-300 dark:border-gray-700">
+                <div class="text-4xl mb-3">🎮</div>
+                <h4 class="font-bold text-lg mb-1">لا توجد ألعاب مطابقة للبحث</h4>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">جرب البحث بكلمة أخرى أو تغيير التصنيف المحدد.</p>
+                <button onclick="resetFilters()" class="bg-play text-white text-sm font-semibold px-5 py-2 rounded-full">إعادة ضبط الفلاتر</button>
+            </div>
+        </section>
+
+        <!-- تذييل الصفحة مع ملاحظة التوضيح -->
+        <footer class="pt-8 border-t border-gray-200 dark:border-gray-800 text-center space-y-2 text-xs text-gray-500 dark:text-gray-400">
+            <p class="font-semibold text-gray-700 dark:text-gray-300">متجر الألعاب - PlayAPK © 2026</p>
+            <p>ملاحظة: هذا الموقع هو نموذج واجهة أمامية تفاعلي (UI Prototype / Demo) لإدارة وتحميل ملفات APK المجانية ومفتوحة المصدر، وعمليات التحميل محاكاة آمنة لأغراض العرض.</p>
+        </footer>
+    </main>
+
+    <!-- شريط التنقل السفلي للموبايل -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-nav bg-white/95 dark:bg-[#1e1e1e]/95 border-t border-gray-200 dark:border-gray-800 flex items-center justify-around h-16 px-2">
+        <button onclick="resetFilters()" class="flex flex-col items-center gap-1 text-play font-bold text-[11px] flex-1">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>الألعاب</span>
+        </button>
+        <button onclick="document.getElementById('categoriesSection').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400 font-semibold text-[11px] flex-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>الفئات</span>
+        </button>
+        <button onclick="openDownloadsModal()" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400 font-semibold text-[11px] flex-1 relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>التنزيلات</span>
+        </button>
+        <button onclick="openUploadModal()" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400 font-semibold text-[11px] flex-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>إضافة لعبة</span>
+        </button>
+    </nav>
+
+    <!-- نافذة تفاصيل اللعبة (Game Details Modal) -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div id="gameModalContent" class="bg-white dark:bg-[#1e1e1e] w-full max-w-3xl sm:rounded-3xl min-h-screen sm:min-h-0 sm:max-h-[92vh] overflow-y-auto shadow-2xl animate-slide-up relative">
+            <!-- يتم حقن محتوى اللعبة هنا -->
+        </div>
+    </div>
+
+    <!-- نافذة التنزيلات / ألعابي (Downloads Modal) -->
+    <div id="downloadsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#1e1e1e] w-full max-w-lg rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-slide-up">
+            <div class="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <h3 class="font-extrabold text-lg">مكتبتي والتنزيلات</h3>
+                <button onclick="closeModal('downloadsModal')" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="downloadsList" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- قائمة الألعاب المحملة -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة / رفع لعبة جديدة (Upload APK Modal) -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#1e1e1e] w-full max-w-lg rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl animate-slide-up">
+            <div class="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#1e1e1e] z-10">
+                <h3 class="font-extrabold text-lg">رفع / إضافة لعبة APK جديدة</h3>
+                <button onclick="closeModal('uploadModal')" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="uploadForm" onsubmit="handleAddGame(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">اسم اللعبة *</label>
+                    <input type="text" id="newTitle" required placeholder="مثال: حرب الفضاء الأسطورية" class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">اسم المطور *</label>
+                        <input type="text" id="newDev" required placeholder="مثال: استوديو النجوم" class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">التصنيف *</label>
+                        <select id="newCategory" class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play">
+                            <option value="أكشن">أكشن</option>
+                            <option value="سباقات">سباقات</option>
+                            <option value="ألغاز">ألغاز</option>
+                            <option value="مغامرات">مغامرات</option>
+                            <option value="رياضة">رياضة</option>
+                            <option value="استراتيجية">استراتيجية</option>
+                            <option value="ألعاب خفيفة">ألعاب خفيفة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">حجم الملف (مثال: 65 MB) *</label>
+                        <input type="text" id="newSize" required placeholder="65 MB" class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">إصدار APK</label>
+                        <input type="text" id="newVersion" value="1.0.0" class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">وصف اللعبة *</label>
+                    <textarea id="newDesc" required rows="3" placeholder="اكتب وصفاً مشوقاً للعبة ومميزاتها..." class="w-full bg-gray-100 dark:bg-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-play"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">إرفاق ملف APK (اختياري - للعرض المحلي)</label>
+                    <input type="file" id="newApkFile" accept=".apk" class="w-full text-xs text-gray-500 file:ml-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-play-light file:text-play hover:file:bg-emerald-100">
+                </div>
+                <button type="submit" class="w-full bg-play hover:bg-play-hover text-white font-bold py-3 rounded-full shadow-md transition">
+                    نشر اللعبة في المتجر
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-xl hidden transition-all max-w-[90vw] text-center"></div>
+
+    <script>
+        // التصنيفات المتاحة
+        const CATEGORIES = ['الكل', 'أكشن', 'سباقات', 'ألغاز', 'مغامرات', 'رياضة', 'استراتيجية', 'ألعاب خفيفة'];
+
+        // البيانات الافتراضية للألعاب (12 لعبة متنوعة)
+        const DEFAULT_GAMES = [
+            {
+                id: 1, title: 'سباق النيون الأقصى 2026', developer: 'استوديو السرعة', category: 'سباقات',
+                rating: 4.9, size: '145 MB', downloads: 5400000, downloadsLabel: '+5 مليون', version: '3.4.1',
+                android: 'Android 8.0+', color: 'from-emerald-500 to-cyan-600', icon: '🏎️',
+                desc: 'سباق سيارات مستقبلي سريع الإيقاع مع مؤثرات نيون مذهلة، وتحديات جماعية عبر الإنترنت، وأكثر من 40 سيارة قابلة للتعديل الكامل.',
+                whatsNew: 'تم إضافة حلبة دبي الليلية الجديدة و3 سيارات خارقة مع تحسين استقرار الإطارات.',
+                reviews: [{ user: 'أحمد علي', stars: 5, text: 'أفضل لعبة سباق جربتها على الموبايل، الجرافيك خيالي!' }],
+                addedAt: 1735500000
+            },
+            {
+                id: 2, title: 'فرسان الصحراء', developer: 'ألعاب الشرق', category: 'أكشن',
+                rating: 4.7, size: '210 MB', downloads: 3200000, downloadsLabel: '+3 مليون', version: '2.1.0',
+                android: 'Android 9.0+', color: 'from-amber-500 to-orange-600', icon: '⚔️',
+                desc: 'معارك ملحمية في عالم مفتوح مستوحى من الأساطير العربية القديمة. طور شخصيتك وواجه الزعماء في تحديات مشوقة.',
+                whatsNew: 'إضافة طور القصة الجديد "قلعة الرمال" وإصلاح بعض الأخطاء البسيطة.',
+                reviews: [{ user: 'سارة محمود', stars: 5, text: 'قصة رائعة وتحكم سلس جداً.' }],
+                addedAt: 1735400000
+            },
+            {
+                id: 3, title: 'ألغاز الجواهر الذكية', developer: 'العقل المبدع', category: 'ألغاز',
+                rating: 4.6, size: '42 MB', downloads: 8100000, downloadsLabel: '+8 مليون', version: '5.0.2',
+                android: 'Android 6.0+', color: 'from-purple-500 to-pink-600', icon: '💎',
+                desc: 'أكثر من 1000 مرحلة من الألغاز الذكية وتطابق الجواهر بدون الحاجة للإنترنت. مناسبة لجميع الأعمار لتنشيط الذهن.',
+                whatsNew: 'إضافة 50 مستوى جديد ومكافآت يومية مضاعفة.',
+                reviews: [],
+                addedAt: 1735300000
+            },
+            {
+                id: 4, title: 'بطولة كرة القدم 26', developer: 'ستاديوم برو', category: 'رياضة',
+                rating: 4.8, size: '180 MB', downloads: 6500000, downloadsLabel: '+6 مليون', version: '1.9.4',
+                android: 'Android 8.0+', color: 'from-green-500 to-emerald-700', icon: '⚽',
+                desc: 'ابنِ فريق أحلامك ونافس في الدوريات العالمية مع تعليق عربي حماسي ورسومات واقعية للملاعب واللاعبين.',
+                whatsNew: 'تحديث انتقالات اللاعبين للموسم الجديد وتحسين ذكاء حراس المرمى.',
+                reviews: [],
+                addedAt: 1735200000
+            },
+            {
+                id: 5, title: 'إمبراطورية القلاع', developer: 'تكتيك جيمز', category: 'استراتيجية',
+                rating: 4.5, size: '125 MB', downloads: 2900000, downloadsLabel: '+2 مليون', version: '4.2.0',
+                android: 'Android 7.0+', color: 'from-blue-600 to-indigo-700', icon: '🏰',
+                desc: 'شيد مملكتك، درب جيوشك، وتحالف مع لاعبين من حول العالم للسيطرة على الخريطة في معارك استراتيجية مباشرة.',
+                whatsNew: 'إطلاق حدث الحروب الكبرى بمكافآت حصرية للتحالفات.',
+                reviews: [],
+                addedAt: 1735100000
+            },
+            {
+                id: 6, title: 'مغامرات الغابة الضائعة', developer: 'بيكسل آرت', category: 'مغامرات',
+                rating: 4.7, size: '78 MB', downloads: 1500000, downloadsLabel: '+1 مليون', version: '1.4.0',
+                android: 'Android 7.0+', color: 'from-teal-500 to-green-600', icon: '🧭',
+                desc: 'انطلق في رحلة استكشاف شيقة بين الأشجار القديمة والكهوف السرية لحل لغز الكنز المفقود.',
+                whatsNew: 'تحسين أداء اللعبة على الأجهزة المتوسطة وإضافة خريطة الكنز.',
+                reviews: [],
+                addedAt: 1735000000
+            },
+            {
+                id: 7, title: 'قناص الظلال', developer: 'آكشن فورج', category: 'أكشن',
+                rating: 4.4, size: '165 MB', downloads: 4100000, downloadsLabel: '+4 مليون', version: '2.8.1',
+                android: 'Android 8.0+', color: 'from-slate-600 to-gray-800', icon: '🎯',
+                desc: 'مهمات تصويب تكتيكية صامتة في مدن مختلفة حول العالم مع ترسانة واسعة من الأسلحة القابلة للتطوير.',
+                whatsNew: 'إضافة مهمات ليلية جديدة ومناظير حرارية.',
+                reviews: [],
+                addedAt: 1734900000
+            },
+            {
+                id: 8, title: 'طاهي السعادة', developer: 'ألعاب خفيفة بلس', category: 'ألعاب خفيفة',
+                rating: 4.8, size: '54 MB', downloads: 9200000, downloadsLabel: '+9 مليون', version: '3.1.5',
+                android: 'Android 6.0+', color: 'from-rose-400 to-orange-500', icon: '🍔',
+                desc: 'قم بإدارة مطعمك الخاص وحضر أشهى الوجبات السريعة للزبائن بأقصى سرعة لكسب النجوم وتطوير المطبخ.',
+                whatsNew: 'إضافة مطعم الحلويات الشرقية الجديدة.',
+                reviews: [],
+                addedAt: 1734800000
+            },
+            {
+                id: 9, title: 'شطرنج الأساتذة', developer: 'مايند لاب', category: 'استراتيجية',
+                rating: 4.9, size: '28 MB', downloads: 3800000, downloadsLabel: '+3 مليون', version: '6.0.0',
+                android: 'Android 5.1+', color: 'from-indigo-500 to-slate-700', icon: '♟️',
+                desc: 'العب الشطرنج ضد ذكاء اصطناعي متدرج الصعوبة أو مع أصدقائك على نفس الهاتف مع تحليل فوري للنقلات.',
+                whatsNew: 'إضافة 5 أنماط خشبية ورخامية جديدة للوحة الشطرنج.',
+                reviews: [],
+                addedAt: 1734700000
+            },
+            {
+                id: 10, title: 'دراجات الجبال', developer: 'إكستريم لاب', category: 'سباقات',
+                rating: 4.3, size: '95 MB', downloads: 1200000, downloadsLabel: '+1 مليون', version: '1.7.2',
+                android: 'Android 7.0+', color: 'from-sky-500 to-blue-700', icon: '🏍️',
+                desc: 'قفزات جنونية ومسارات جبلية وعرة تحتاج إلى توازن دقيق وسرعة بديهة للوصول إلى خط النهاية.',
+                whatsNew: 'تعديل فيزياء الدراجة لتصبح أكثر واقعية ومتعة.',
+                reviews: [],
+                addedAt: 1734600000
+            },
+            {
+                id: 11, title: 'كلمات متقاطعة بلس', developer: 'ثقافة جيمز', category: 'ألغاز',
+                rating: 4.6, size: '22 MB', downloads: 4500000, downloadsLabel: '+4 مليون', version: '2.5.0',
+                android: 'Android 5.1+', color: 'from-cyan-500 to-teal-600', icon: '🧩',
+                desc: 'اختبر معلوماتك العامة واللغوية في مئات الجداول المتنوعة بين الثقافة والتاريخ والعلوم.',
+                whatsNew: 'إضافة تحدي السؤال اليومي.',
+                reviews: [],
+                addedAt: 1734500000
+            },
+            {
+                id: 12, title: 'القفزة الفضائية', developer: 'نوفا جيمز', category: 'ألعاب خفيفة',
+                rating: 4.5, size: '31 MB', downloads: 2100000, downloadsLabel: '+2 مليون', version: '1.2.3',
+                android: 'Android 6.0+', color: 'from-violet-600 to-fuchsia-600', icon: '🚀',
+                desc: 'اقفز بين الكواكب وتجنب النيازك في لعبة خفيفة وسريعة مناسبة لقتل أوقات الفراغ.',
+                whatsNew: 'إضافة مركبات فضائية جديدة يمكن فتحها بالنجوم.',
+                reviews: [],
+                addedAt: 1734400000
+            }
+        ];
+
+        // إدارة الحالة (State) مع LocalStorage
+        let games = JSON.parse(localStorage.getItem('playapk_games')) || DEFAULT_GAMES;
+        let downloadedIds = JSON.parse(localStorage.getItem('playapk_downloads')) || [];
+        let activeCategory = 'الكل';
+        let activeSearch = '';
+
+        // حفظ البيانات
+        function saveState() {
+            localStorage.setItem('playapk_games', JSON.stringify(games));
+            localStorage.setItem('playapk_downloads', JSON.stringify(downloadedIds));
+            updateDownloadsBadge();
+        }
+
+        // تبديل الوضع الليلي
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('playapk_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // تطبيق المظهر المحفوظ عند التحميل
+        if (localStorage.getItem('playapk_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // إشعار Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // تحديث شارة التنزيلات
+        function updateDownloadsBadge() {
+            const badge = document.getElementById('downloadsBadge');
+            if (downloadedIds.length > 0) {
+                badge.textContent = downloadedIds.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // رسم أزرار التصنيفات
+        function renderCategories() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')"
+                        class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                            isActive
+                            ? 'bg-play text-white shadow-md shadow-play/20'
+                            : 'bg-white dark:bg-[#1e1e1e] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            renderGames();
+        }
+
+        function resetFilters() {
+            activeCategory = 'الكل';
+            activeSearch = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'downloads';
+            renderCategories();
+            renderGames();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // البحث المباشر
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            activeSearch = e.target.value.trim().toLowerCase();
+            renderGames();
+        });
+
+        // رسم شبكة الألعاب
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = games.filter(g => {
+                const matchCat = activeCategory === 'الكل' || g.category === activeCategory;
+                const matchSearch = !activeSearch ||
+                    g.title.toLowerCase().includes(activeSearch) ||
+                    g.developer.toLowerCase().includes(activeSearch) ||
+                    g.category.toLowerCase().includes(activeSearch);
+                return matchCat && matchSearch;
+            });
+
+            if (sortBy === 'downloads') filtered.sort((a, b) => b.downloads - a.downloads);
+            else if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+            else if (sortBy === 'newest') filtered.sort((a, b) => b.addedAt - a.addedAt);
+
+            document.getElementById('gamesCount').textContent = `${filtered.length} لعبة متوفرة`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(game => {
+                const isInstalled = downloadedIds.includes(game.id);
+                return `
+                    <div onclick="openGameModal(${game.id})" class="group bg-white dark:bg-[#1e1e1e] rounded-2xl p-4 border border-gray-100 dark:border-gray-800 hover:border-play/40 dark:hover:border-play/50 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${game.color} flex items-center justify-center text-3xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                                ${game.icon}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white truncate">${game.title}</h4>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">${game.developer}</p>
+                                <div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                                    <span class="flex items-center gap-0.5 text-amber-500">★ ${game.rating.toFixed(1)}</span>
+                                    <span>•</span>
+                                    <span>${game.size}</span>
+                                    <span>•</span>
+                                    <span class="text-play">${game.category}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-800">
+                            <span class="text-[11px] text-gray-400 font-medium">${game.downloadsLabel} تحميل</span>
+                            <button onclick="event.stopPropagation(); openGameModal(${game.id})" class="text-xs font-bold px-4 py-1.5 rounded-full transition ${
+                                isInstalled
+                                ? 'bg-play-light dark:bg-play-dark text-play'
+                                : 'bg-play hover:bg-play-hover text-white'
+                            }">
+                                ${isInstalled ? 'مثبتة ✓' : 'تحميل مجاني'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // فتح نافذة تفاصيل اللعبة
+        function openGameModal(id) {
+            const game = games.find(g => g.id === id);
+            if (!game) return;
+            const isInstalled = downloadedIds.includes(game.id);
+            const modal = document.getElementById('gameModal');
+            const content = document.getElementById('gameModalContent');
+
+            const reviewsHtml = (game.reviews || []).map(r => `
+                <div class="bg-gray-50 dark:bg-[#262626] p-3.5 rounded-2xl space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs">${r.user}</span>
+                        <span class="text-amber-500 text-xs">${'★'.repeat(r.stars)}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 dark:text-gray-300">${r.text}</p>
+                </div>
+            `).join('') || '<p class="text-xs text-gray-400">لا توجد مراجعات بعد. كن أول من يقييم هذه اللعبة!</p>';
+
+            content.innerHTML = `
+                <!-- رأس النافذة -->
+                <div class="sticky top-0 z-10 bg-white/95 dark:bg-[#1e1e1e]/95 backdrop-blur-md px-5 py-3.5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-500 dark:text-gray-400">تفاصيل اللعبة</span>
+                    <button onclick="closeModal('gameModal')" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-7 space-y-6">
+                    <!-- معلومات اللعبة الأساسية -->
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br ${game.color} flex items-center justify-center text-4xl sm:text-5xl shadow-lg shrink-0">
+                            ${game.icon}
+                        </div>
+                        <div class="space-y-1">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">${game.title}</h2>
+                            <p class="text-sm font-bold text-play">${game.developer}</p>
+                            <div class="flex flex-wrap gap-2 pt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                                <span class="bg-gray-100 dark:bg-gray-800 px-2.5 py-0.5 rounded-full">إصدار ${game.version}</span>
+                                <span class="bg-gray-100 dark:bg-gray-800 px-2.5 py-0.5 rounded-full">${game.android}</span>
+                                <span class="bg-gray-100 dark:bg-gray-800 px-2.5 py-0.5 rounded-full">${game.category}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إحصائيات سريعة -->
+                    <div class="grid grid-cols-3 gap-2 text-center py-3 border-y border-gray-100 dark:border-gray-800">
+                        <div>
+                            <div class="font-extrabold text-base text-gray-900 dark:text-white">★ ${game.rating.toFixed(1)}</div>
+                            <div class="text-[11px] text-gray-500">التقييم</div>
+                        </div>
+                        <div class="border-x border-gray-100 dark:border-gray-800">
+                            <div class="font-extrabold text-base text-gray-900 dark:text-white">${game.size}</div>
+                            <div class="text-[11px] text-gray-500">حجم APK</div>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base text-gray-900 dark:text-white">${game.downloadsLabel}</div>
+                            <div class="text-[11px] text-gray-500">التنزيلات</div>
+                        </div>
+                    </div>
+
+                    <!-- زر التحميل وشريط التقدم -->
+                    <div id="downloadActionArea" class="space-y-3">
+                        <button id="installBtn" onclick="startSimulatedDownload(${game.id})" class="w-full py-3.5 rounded-full font-bold text-sm transition shadow-md ${
+                            isInstalled
+                            ? 'bg-play-light dark:bg-play-dark text-play hover:opacity-90'
+                            : 'bg-play hover:bg-play-hover text-white'
+                        }">
+                            ${isInstalled ? 'إعادة تحميل ملف APK (مثبتة في مكتبتك)' : `تحميل ملف APK مجاناً (${game.size})`}
+                        </button>
+                        <div id="progressWrapper" class="hidden space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span id="progressStatus">جاري تجهيز ملف APK...</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                                <div id="progressBar" class="h-full bg-play rounded-full transition-all duration-150" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- لقطات الشاشة (Screenshots Carousel) -->
+                    <div class="space-y-2.5">
+                        <h4 class="font-extrabold text-sm">لقطات من داخل اللعبة</h4>
+                        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                            ${[1,2,3].map(n => `
+                                <div class="w-60 sm:w-72 h-36 rounded-2xl bg-gradient-to-br ${game.color} p-4 flex flex-col justify-between shrink-0 text-white shadow-md relative overflow-hidden">
+                                    <span class="text-xs font-bold bg-black/25 backdrop-blur-sm self-start px-2.5 py-1 rounded-full">لقطة ${n}</span>
+                                    <div class="text-4xl self-center">${game.icon}</div>
+                                    <span class="text-[11px] font-semibold opacity-90">${game.title} • HD Graphics</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- الوصف وما الجديد -->
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-extrabold text-sm mb-1.5">حول هذه اللعبة</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">${game.desc}</p>
+                        </div>
+                        <div class="bg-play-light/60 dark:bg-play-dark/60 p-4 rounded-2xl">
+                            <h4 class="font-extrabold text-xs text-play mb-1">ما الجديد في إصدار ${game.version}</h4>
+                            <p class="text-xs text-gray-700 dark:text-gray-300">${game.whatsNew}</p>
+                        </div>
+                    </div>
+
+                    <!-- قسم التقييمات والمراجعات -->
+                    <div class="space-y-4 pt-2 border-t border-gray-100 dark:border-gray-800">
+                        <h4 class="font-extrabold text-sm">التقييمات والمراجعات (${(game.reviews || []).length})</h4>
+                        <div class="space-y-2.5">${reviewsHtml}</div>
+
+                        <!-- نموذج إضافة مراجعة -->
+                        <form onsubmit="submitReview(event, ${game.id})" class="bg-gray-50 dark:bg-[#262626] p-4 rounded-2xl space-y-3">
+                            <h5 class="font-bold text-xs">أضف تقييمك لهذه اللعبة</h5>
+                            <div class="flex items-center gap-2">
+                                <select id="revStars" class="bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-1.5 text-xs font-bold">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4)</option>
+                                    <option value="3">⭐⭐⭐ (3)</option>
+                                    <option value="2">⭐⭐ (2)</option>
+                                    <option value="1">⭐ (1)</option>
+                                </select>
+                                <input id="revUser" type="text" placeholder="اسمك (اختياري)" class="flex-1 bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-1.5 text-xs">
+                            </div>
+                            <textarea id="revText" required rows="2" placeholder="اكتب رأيك في اللعبة..." class="w-full bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-xs"></textarea>
+                            <button type="submit" class="bg-play text-white text-xs font-bold px-5 py-2 rounded-full">إرسال التقييم</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        // محاكاة تحميل ملف APK مع شريط تقدم وتنزيل ملف توضيحي آمن
+        function startSimulatedDownload(id) {
+            const game = games.find(g => g.id === id);
+            if (!game) return;
+
+            const btn = document.getElementById('installBtn');
+            const wrapper = document.getElementById('progressWrapper');
+            const bar = document.getElementById('progressBar');
+            const percentEl = document.getElementById('progressPercent');
+            const statusEl = document.getElementById('progressStatus');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            wrapper.classList.remove('hidden');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 18) + 8;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    bar.style.width = '100%';
+                    percentEl.textContent = '100%';
+                    statusEl.textContent = 'اكتمل التحميل وتمت الإضافة إلى مكتبتك!';
+
+                    if (!downloadedIds.includes(id)) {
+                        downloadedIds.push(id);
+                        saveState();
+                        renderGames();
+                    }
+
+                    // إنشاء ملف نصي توضيحي آمن يحاكي ملف APK التجريبي
+                    try {
+                        const blob = new Blob([
+                            `PlayAPK Demo Package\nGame: ${game.title}\nDeveloper: ${game.developer}\nVersion: ${game.version}\nSize: ${game.size}\nNote: This is a safe demo placeholder file generated by PlayAPK UI prototype.`
+                        ], { type: 'text/plain;charset=utf-8' });
+                        const a = document.createElement('a');
+                        a.href = URL.createObjectURL(blob);
+                        a.download = `${game.title.replace(/\s+/g, '_')}_v${game.version}_DEMO.txt`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                    } catch (e) {}
+
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                    btn.textContent = 'مثبتة في مكتبتك ✓';
+                    showToast(`تم تحميل "${game.title}" (ملف عرض تجريبي آمن)`);
+                } else {
+                    bar.style.width = progress + '%';
+                    percentEl.textContent = progress + '%';
+                    statusEl.textContent = 'جاري تحميل ملف APK...';
+                }
+            }, 180);
+        }
+
+        // إضافة مراجعة جديدة
+        function submitReview(e, gameId) {
+            e.preventDefault();
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+            const stars = parseInt(document.getElementById('revStars').value, 10);
+            const user = document.getElementById('revUser').value.trim() || 'مستخدم PlayAPK';
+            const text = document.getElementById('revText').value.trim();
+
+            if (!game.reviews) game.reviews = [];
+            game.reviews.unshift({ user, stars, text });
+            saveState();
+            showToast('شكراً لك! تم إضافة تقييمك بنجاح.');
+            openGameModal(gameId);
+        }
+
+        // نافذة التنزيلات
+        function openDownloadsModal() {
+            const list = document.getElementById('downloadsList');
+            const myGames = games.filter(g => downloadedIds.includes(g.id));
+
+            if (myGames.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 text-gray-500 dark:text-gray-400">
+                        <div class="text-4xl mb-2">📥</div>
+                        <p class="font-bold text-sm">مكتبتك فارغة حالياً</p>
+                        <p class="text-xs mt-1">قم بتحميل أي لعبة لتظهر هنا وتتمكن من إدارتها.</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = myGames.map(g => `
+                    <div class="flex items-center justify-between gap-3 bg-gray-50 dark:bg-[#262626] p-3 rounded-2xl">
+                        <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="closeModal('downloadsModal'); openGameModal(${g.id})">
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shrink-0">${g.icon}</div>
+                            <div class="min-w-0">
+                                <h5 class="font-bold text-sm truncate">${g.title}</h5>
+                                <p class="text-[11px] text-gray-500">${g.size} • إصدار ${g.version}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeDownload(${g.id})" class="text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-1.5 rounded-full shrink-0">إزالة</button>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('downloadsModal').classList.remove('hidden');
+        }
+
+        function removeDownload(id) {
+            downloadedIds = downloadedIds.filter(item => item !== id);
+            saveState();
+            renderGames();
+            openDownloadsModal();
+            showToast('تمت إزالة اللعبة من مكتبة التنزيلات.');
+        }
+
+        // نافذة إضافة لعبة جديدة
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function handleAddGame(e) {
+            e.preventDefault();
+            const title = document.getElementById('newTitle').value.trim();
+            const developer = document.getElementById('newDev').value.trim();
+            const category = document.getElementById('newCategory').value;
+            const size = document.getElementById('newSize').value.trim();
+            const version = document.getElementById('newVersion').value.trim() || '1.0.0';
+            const desc = document.getElementById('newDesc').value.trim();
+
+            const newGame = {
+                id: Date.now(),
+                title, developer, category, size, version, desc,
+                rating: 5.0,
+                downloads: 1,
+                downloadsLabel: 'جديد',
+                android: 'Android 7.0+',
+                color: 'from-play to-teal-500',
+                icon: '🎮',
+                whatsNew: 'الإصدار الأول مضاف بواسطة المستخدم عبر PlayAPK.',
+                reviews: [],
+                addedAt: Math.floor(Date.now() / 1000)
+            };
+
+            games.unshift(newGame);
+            saveState();
+            document.getElementById('uploadForm').reset();
+            closeModal('uploadModal');
+            activeCategory = 'الكل';
+            renderCategories();
+            renderGames();
+            showToast(`تم نشر "${title}" بنجاح في المتجر!`);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // إغلاق النوافذ عند الضغط خارجها
+        ['gameModal', 'downloadsModal', 'uploadModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        // التشغيل الأولي
+        updateDownloadsBadge();
+        renderCategories();
+        renderGames();
+    </script>
+</body>
+</html>
